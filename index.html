@@ -1,0 +1,3236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYMARA - Kiosco & Avícola</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root {
+            --primary: #E91E63;
+            --primary-light: #EC407A;
+            --secondary: #5D4037;
+            --secondary-light: #795548;
+            --accent: #FFC107;
+            --accent-dark: #FFA000;
+            --light: #f8f9fa;
+            --dark: #333;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #689F38;
+            --warning: #FFB300;
+            --danger: #E53935;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 18px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            width: 55px;
+            height: 55px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            color: var(--dark);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+        }
+        
+        .logo:hover .logo-icon {
+            transform: rotate(15deg);
+        }
+        
+        .logo-text {
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: white;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 15px;
+            border-radius: 6px;
+            position: relative;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background-color: var(--accent);
+            transition: var(--transition);
+            transform: translateX(-50%);
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        nav a:hover::after {
+            width: 70%;
+        }
+        
+        /* Cart Icon */
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: var(--transition);
+            color: white;
+        }
+        
+        .cart-icon:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent);
+            color: var(--dark);
+            font-size: 12px;
+            font-weight: bold;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero-content {
+            width: 100%;
+            padding: 0 20px;
+            animation: fadeIn 1s ease;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            font-weight: 700;
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 700px;
+            margin: 0 auto 35px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
+            font-weight: 300;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            letter-spacing: 0.5px;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--secondary-light);
+            color: white;
+        }
+        
+        .btn-accent {
+            background-color: var(--accent);
+            color: var(--dark);
+        }
+        
+        .btn-accent:hover {
+            background-color: var(--accent-dark);
+            color: var(--dark);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c62828;
+            color: white;
+        }
+        
+        /* Products Section */
+        .section-title {
+            text-align: center;
+            margin: 60px 0 40px;
+            color: var(--primary);
+            font-size: 2.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .product-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: var(--accent);
+            color: var(--dark);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+        
+        .product-image {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+        
+        .product-info {
+            padding: 25px;
+        }
+        
+        .product-category {
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .product-title {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+        
+        .product-stock {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+        
+        .product-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background-color: white;
+            box-shadow: -2px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.4s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-sidebar.open {
+            right: 0;
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            border-bottom: 1px solid var(--light-gray);
+            background-color: var(--light);
+        }
+        
+        .cart-items {
+            padding: 20px;
+            flex-grow: 1;
+        }
+        
+        .cart-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+        }
+        
+        .cart-item-details {
+            flex-grow: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--dark);
+        }
+        
+        .cart-item-price {
+            color: var(--secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            background-color: var(--light);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: var(--transition);
+        }
+        
+        .quantity-btn:hover {
+            background-color: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+        
+        .quantity-input {
+            width: 45px;
+            height: 28px;
+            text-align: center;
+            margin: 0 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .cart-item-remove {
+            color: var(--danger);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            align-self: flex-start;
+            padding: 5px;
+            transition: var(--transition);
+        }
+        
+        .cart-item-remove:hover {
+            transform: scale(1.1);
+        }
+        
+        .cart-summary {
+            padding: 25px;
+            border-top: 1px solid var(--light-gray);
+            background-color: var(--light);
+        }
+        
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--secondary);
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        /* Overlay */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            backdrop-filter: blur(3px);
+        }
+        
+        .overlay.open {
+            display: block;
+        }
+        
+        /* Admin Panel */
+        .admin-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+            display: none;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .admin-title {
+            font-size: 1.9rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .admin-table th, .admin-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .admin-table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+        
+        .admin-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .admin-table tr:hover {
+            background-color: #e9ecef;
+        }
+        
+        .admin-table .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .admin-table .edit-btn {
+            background-color: var(--accent);
+            color: var(--dark);
+            margin-right: 8px;
+        }
+        
+        .admin-table .delete-btn {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .admin-table .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        /* Notifications Panel */
+        .notifications-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+            display: none;
+        }
+        
+        .notification {
+            padding: 18px;
+            border-left: 5px solid var(--primary);
+            background-color: #f9f9f9;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .notification:hover {
+            transform: translateX(5px);
+        }
+        
+        .notification.new {
+            background-color: #e8f5e9;
+            border-left-color: var(--success);
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .notification-time {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .notification-content {
+            color: #555;
+            margin-bottom: 8px;
+        }
+        
+        .notification-items {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 35px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .modal-header h3 {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .close-modal {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--dark);
+            transform: rotate(90deg);
+        }
+        
+        .form-group {
+            margin-bottom: 22px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.1);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Footer */
+        footer {
+            background: linear-gradient(to right, var(--secondary) 0%, var(--secondary-light) 100%);
+            color: white;
+            padding: 50px 0 25px;
+            margin-top: 80px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .footer-contact p {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 18px;
+            margin-top: 25px;
+        }
+        
+        .social-icons a {
+            color: white;
+            font-size: 1.3rem;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .social-icons a:hover {
+            color: var(--accent);
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.8;
+            color: white;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Loading animation */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            
+            .section-title {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 18px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .hero {
+                height: 450px;
+            }
+            
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 18px;
+                align-items: flex-start;
+            }
+            
+            .admin-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .admin-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .footer-content {
+                gap: 30px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .logo-text {
+                font-size: 22px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .modal-content {
+                padding: 25px;
+                margin: 0 15px;
+            }
+            
+            .admin-actions {
+                flex-direction: column;
+            }
+            
+            .admin-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+        
+        /* Panel de reportes */
+        .reports-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+            display: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin: 30px 0;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .chart-controls .btn {
+            padding: 10px 20px;
+        }
+        
+        .chart-controls .btn.active {
+            background-color: var(--secondary);
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .chart-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .chart-card h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+        
+        .summary-card h4 {
+            color: var(--gray);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        
+        .summary-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .summary-card .trend {
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+        
+        .summary-card .trend.up {
+            color: var(--success);
+        }
+        
+        .summary-card .trend.down {
+            color: var(--danger);
+        }
+
+        /* Panel de gestión empresarial */
+        .business-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+            display: none;
+        }
+        
+        .business-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .business-card {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+        
+        .business-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .business-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .business-card p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        /* Panel de proveedores */
+        .suppliers-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+            display: none;
+        }
+
+        .suppliers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .suppliers-title {
+            font-size: 1.9rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .suppliers-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .suppliers-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .suppliers-tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .suppliers-tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .suppliers-content {
+            display: none;
+        }
+
+        .suppliers-content.active {
+            display: block;
+        }
+
+        .expenses-list {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            align-items: center;
+        }
+
+        .expense-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .expense-details {
+            flex-grow: 1;
+        }
+
+        .expense-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .expense-supplier {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .expense-amount {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .expense-date {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        /* Panel de Seguridad */
+        .security-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+        }
+
+        .security-content {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .security-icon {
+            font-size: 64px;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .security-message {
+            margin-bottom: 25px;
+            color: var(--gray);
+        }
+
+        /* Botón de administración en el header */
+        .admin-access-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+        }
+
+        .admin-access-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Panel de Contacto */
+        .contact-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 60px;
+            display: none;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-map {
+            margin-top: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 300px;
+            background-color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-egg"></i>
+                </div>
+                <div class="logo-text">AYMARA</div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#productos">Productos</a></li>
+                    <li><button class="admin-access-btn" onclick="openModal('securityModal')">
+                        <i class="fas fa-lock"></i> Panel de Seguridad
+                    </button></li>
+                </ul>
+            </nav>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div class="cart-icon" onclick="toggleCart()">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3>Tu Carrito de Compras</h3>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Los items del carrito se cargarán aquí -->
+        </div>
+        <div class="cart-summary">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cart-total">$0</span>
+            </div>
+            <button class="btn checkout-btn" onclick="openCheckoutModal()">
+                <i class="fas fa-check"></i> Finalizar Compra
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <h1>AYMARA Kiosco & Avícola</h1>
+            <p>Productos frescos y de calidad directamente a tu mesa</p>
+            <a href="#productos" class="btn btn-accent">Ver Productos</a>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="productos" class="container">
+        <h2 class="section-title">Nuestros Productos</h2>
+        <div class="products" id="products-container">
+            <!-- Los productos se cargarán dinámicamente desde Firebase -->
+        </div>
+    </section>
+
+    <!-- Admin Section (Solo visible después de autenticación) -->
+    <section id="admin-section" class="container" style="display: none;">
+        <!-- Panel de Administración -->
+        <div class="admin-panel" id="admin-panel">
+            <div class="admin-header">
+                <h3 class="admin-title">Gestión de Productos</h3>
+                <div class="admin-actions">
+                    <button class="btn" onclick="openProductModal()"><i class="fas fa-plus"></i> Agregar Producto</button>
+                    <button class="btn btn-secondary" onclick="loadProductsFromFirestore()"><i class="fas fa-sync"></i> Actualizar</button>
+                    <button class="btn btn-danger" onclick="closeAdminPanel()"><i class="fas fa-sign-out-alt"></i> Cerrar Panel</button>
+                </div>
+            </div>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Ventas</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="products-table-body">
+                    <!-- Los productos se cargarán dinámicamente desde Firebase -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notifications-panel" style="display: none;">
+            <div class="admin-header">
+                <h3 class="admin-title">Notificaciones de Compras</h3>
+                <div class="admin-actions">
+                    <button class="btn" onclick="markAllAsRead()"><i class="fas fa-check-double"></i> Marcar todo como leído</button>
+                    <button class="btn btn-danger" onclick="clearNotifications()"><i class="fas fa-trash"></i> Limpiar notificaciones</button>
+                    <button class="btn btn-danger" onclick="closeAdminPanel()"><i class="fas fa-sign-out-alt"></i> Cerrar Panel</button>
+                </div>
+            </div>
+            
+            <div id="notifications-container">
+                <!-- Las notificaciones se cargarán dinámicamente desde Firebase -->
+            </div>
+        </div>
+
+        <!-- Reports Panel -->
+        <div class="reports-panel" id="reports-panel" style="display: none;">
+            <div class="admin-header">
+                <h3 class="admin-title">Reportes de Ventas</h3>
+                <div class="admin-actions">
+                    <button class="btn" onclick="generateSalesReport()"><i class="fas fa-file-pdf"></i> Generar Reporte PDF</button>
+                    <button class="btn btn-danger" onclick="closeAdminPanel()"><i class="fas fa-sign-out-alt"></i> Cerrar Panel</button>
+                </div>
+            </div>
+            
+            <div class="chart-controls">
+                <button class="btn active" onclick="changeChartPeriod('day')">Por Día</button>
+                <button class="btn" onclick="changeChartPeriod('week')">Por Semana</button>
+                <button class="btn" onclick="changeChartPeriod('month')">Por Mes</button>
+            </div>
+            
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h4>Ventas Totales</h4>
+                    <div class="value" id="total-sales">$0</div>
+                    <div class="trend up" id="sales-trend">+0%</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Productos Vendidos</h4>
+                    <div class="value" id="total-products">0</div>
+                    <div class="trend up" id="products-trend">+0%</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Pedidos Realizados</h4>
+                    <div class="value" id="total-orders">0</div>
+                    <div class="trend up" id="orders-trend">+0%</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Ticket Promedio</h4>
+                    <div class="value" id="avg-order">$0</div>
+                    <div class="trend up" id="avg-trend">+0%</div>
+                </div>
+            </div>
+            
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Ventas por Día</h3>
+                    <div class="chart-container">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>Productos Más Vendidos</h3>
+                    <div class="chart-container">
+                        <canvas id="productsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <h4>Últimos Pedidos</h4>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Productos</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table-body">
+                    <!-- Los pedidos se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Business Management Panel -->
+        <div class="business-panel" id="business-panel" style="display: none;">
+            <div class="admin-header">
+                <h3 class="admin-title">Gestión Empresarial</h3>
+                <div class="admin-actions">
+                    <button class="btn" onclick="updateBusinessMetrics()"><i class="fas fa-sync"></i> Actualizar</button>
+                    <button class="btn btn-danger" onclick="closeAdminPanel()"><i class="fas fa-sign-out-alt"></i> Cerrar Panel</button>
+                </div>
+            </div>
+            
+            <div class="business-grid">
+                <div class="business-card">
+                    <h3>Gestión de Inventario</h3>
+                    <p>Controla tu stock, recibe alertas de productos bajos y gestiona reposiciones.</p>
+                    <button class="btn" onclick="openInventoryManagement()">Gestionar Inventario</button>
+                </div>
+                
+                <div class="business-card">
+                    <h3>Control de Ventas</h3>
+                    <p>Analiza el desempeño de tus productos, precios y tendencias de venta.</p>
+                    <button class="btn" onclick="openSalesControl()">Ver Control de Ventas</button>
+                </div>
+                
+                <div class="business-card">
+                    <h3>Captura de Productos</h3>
+                    <p>Añade nuevos productos fácilmente capturando fotos con tu cámara.</p>
+                    <button class="btn" onclick="openProductModal()">Capturar Productos</button>
+                </div>
+                
+                <div class="business-card">
+                    <h3>Análisis de Rentabilidad</h3>
+                    <p>Calcula márgenes de ganancia y analiza la rentabilidad de tu negocio.</p>
+                    <button class="btn" onclick="openProfitabilityAnalysis()">Ver Análisis</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suppliers Panel -->
+        <div class="suppliers-panel" id="suppliers-panel" style="display: none;">
+            <div class="admin-header">
+                <h3 class="admin-title">Gestión de Proveedores</h3>
+                <div class="admin-actions">
+                    <button class="btn" onclick="openSupplierModal()"><i class="fas fa-plus"></i> Agregar Proveedor</button>
+                    <button class="btn btn-secondary" onclick="loadSuppliers()"><i class="fas fa-sync"></i> Actualizar</button>
+                    <button class="btn btn-danger" onclick="closeAdminPanel()"><i class="fas fa-sign-out-alt"></i> Cerrar Panel</button>
+                </div>
+            </div>
+            
+            <div class="suppliers-tabs">
+                <div class="suppliers-tab active" onclick="openSuppliersTab('suppliers')">Proveedores</div>
+                <div class="suppliers-tab" onclick="openSuppliersTab('expenses')">Gastos</div>
+                <div class="suppliers-tab" onclick="openSuppliersTab('orders')">Pedidos</div>
+            </div>
+            
+            <div class="suppliers-content active" id="suppliers-content">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Contacto</th>
+                            <th>Productos</th>
+                            <th>Última Compra</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliers-table-body">
+                        <!-- Los proveedores se cargarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="suppliers-content" id="expenses-content">
+                <div class="expenses-list" id="expenses-container">
+                    <!-- Los gastos se cargarán dinámicamente -->
+                </div>
+            </div>
+            
+            <div class="suppliers-content" id="orders-content">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Proveedor</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplier-orders-body">
+                        <!-- Los pedidos a proveedores se cargarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Contact Panel -->
+        <div class="contact-panel" id="contact-panel" style="display: none;">
+            <div class="admin-header">
+                <h3 class="admin-title">Gestión de Contactos</h3>
+                <div class="admin-actions">
+                    <button class="btn" onclick="exportContacts()"><i class="fas fa-download"></i> Exportar Contactos</button>
+                    <button class="btn btn-danger" onclick="closeAdminPanel()"><i class="fas fa-sign-out-alt"></i> Cerrar Panel</button>
+                </div>
+            </div>
+            
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h4>Dirección</h4>
+                            <p>Paula Albarracín de Sarmiento entre Comandante Cabot y Güemes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div>
+                            <h4>Teléfono</h4>
+                            <p>2646204892</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h4>Email</h4>
+                            <p>info@aymara.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4>Horarios de Atención</h4>
+                            <p>Lunes a Viernes: 8:00 - 20:00<br>Sábados: 8:00 - 14:00</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form">
+                    <h4>Enviar Mensaje</h4>
+                    <div class="form-group">
+                        <input type="text" id="contact-name" placeholder="Nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="contact-email" placeholder="Correo electrónico">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="contact-subject" placeholder="Asunto">
+                    </div>
+                    <div class="form-group">
+                        <textarea id="contact-message" placeholder="Mensaje" rows="5"></textarea>
+                    </div>
+                    <button class="btn" onclick="sendContactMessage()">Enviar Mensaje</button>
+                </div>
+            </div>
+            
+            <div class="contact-map">
+                <p><i class="fas fa-map-marked-alt"></i> Mapa de ubicación</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contacto">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Acerca de AYMARA</h3>
+                    <p>Somos una empresa familiar dedicada a la avicultura y venta de productos de kiosco, brindando calidad y frescura a nuestros clientes.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contáctanos</h3>
+                    <div class="footer-contact">
+                        <p><i class="fas fa-map-marker-alt"></i> Paula Albarracín de Sarmiento entre Comandante Cabot y Güemes</p>
+                        <p><i class="fas fa-phone"></i> 2646204892</p>
+                        <p><i class="fas fa-envelope"></i> info@aymara.com</p>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Síguenos</h3>
+                    <p>Mantente conectado con nosotros a través de nuestras redes sociales.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 AYMARA Kiosco & Avícola. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Security Modal -->
+    <div id="securityModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Panel de Seguridad - AYMARA</h3>
+                <span class="close-modal" onclick="closeModal('securityModal')">&times;</span>
+            </div>
+            <div class="security-content">
+                <div class="security-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Acceso Administrativo</h3>
+                <p class="security-message">Selecciona el panel al que deseas acceder e ingresa la clave de seguridad.</p>
+                
+                <div class="form-group">
+                    <label for="panelSelect">Panel a Acceder</label>
+                    <select id="panelSelect" class="form-control">
+                        <option value="admin">Gestión de Productos</option>
+                        <option value="notifications">Notificaciones</option>
+                        <option value="reports">Reportes</option>
+                        <option value="business">Gestión Empresarial</option>
+                        <option value="suppliers">Proveedores</option>
+                        <option value="contact">Contacto</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <input type="password" id="securityKey" placeholder="Clave de seguridad" style="text-align: center; font-size: 1.2rem;">
+                </div>
+                <button class="btn" style="width: 100%;" onclick="verifySecurityKey()">Acceder al Panel</button>
+                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--gray);">
+                    <i class="fas fa-info-circle"></i> Solo personal autorizado
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Finalizar Compra</h3>
+                <span class="close-modal" onclick="closeModal('checkoutModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="customerName">Nombre completo *</label>
+                <input type="text" id="customerName" placeholder="Tu nombre completo" required>
+            </div>
+            <div class="form-group">
+                <label for="customerPhone">Teléfono *</label>
+                <input type="tel" id="customerPhone" placeholder="Tu número de teléfono" required>
+            </div>
+            <div class="form-group">
+                <label for="customerAddress">Dirección de entrega *</label>
+                <textarea id="customerAddress" placeholder="Dirección donde recibirás el pedido" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="customerNotes">Notas adicionales (opcional)</label>
+                <textarea id="customerNotes" placeholder="Instrucciones especiales para la entrega"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Método de pago *</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="paymentMethod" value="efectivo" checked> Efectivo
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="paymentMethod" value="transferencia"> Transferencia
+                    </label>
+                </div>
+            </div>
+            <button class="btn" style="width: 100%;" onclick="completePurchase()">
+                <i class="fas fa-check"></i> Confirmar Compra
+            </button>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Agregar Producto</h3>
+                <span class="close-modal" onclick="closeModal('productModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="productName">Nombre del Producto *</label>
+                <input type="text" id="productName" placeholder="Nombre del producto" required>
+            </div>
+            <div class="form-group">
+                <label for="productCategory">Categoría *</label>
+                <select id="productCategory" required>
+                    <option value="">Selecciona una categoría</option>
+                    <option value="Avícola">Avícola</option>
+                    <option value="Kiosco">Kiosco</option>
+                    <option value="Otros">Otros</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="productPrice">Precio *</label>
+                <input type="number" id="productPrice" placeholder="Precio del producto" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="productStock">Stock Inicial *</label>
+                <input type="number" id="productStock" placeholder="Cantidad disponible" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="productImage">Imagen del Producto</label>
+                <div class="camera-container">
+                    <video id="videoElement" autoplay="true" style="display: none;"></video>
+                    <canvas id="canvasElement" style="display: none;"></canvas>
+                    <img id="capturedImage" class="captured-image" alt="Imagen capturada">
+                    <div class="camera-controls">
+                        <button class="btn btn-secondary" id="startCamera" onclick="startCamera()">
+                            <i class="fas fa-camera"></i> Activar Cámara
+                        </button>
+                        <button class="btn btn-accent" id="captureButton" onclick="captureImage()" style="display: none;">
+                            <i class="fas fa-camera-retro"></i> Capturar Imagen
+                        </button>
+                    </div>
+                    <p class="camera-help-text">Activa la cámara, captura la imagen y luego guarda el producto.</p>
+                </div>
+                <div class="file-upload-container">
+                    <label for="imageUpload">
+                        <i class="fas fa-upload"></i> O sube una imagen desde tu dispositivo
+                    </label>
+                    <input type="file" id="imageUpload" accept="image/*" onchange="handleImageUpload(event)">
+                </div>
+                <p>O ingresa una URL de imagen:</p>
+                <input type="text" id="productImageUrl" placeholder="URL de la imagen (opcional)">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="saveProduct()">
+                <i class="fas fa-save"></i> Guardar Producto
+            </button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>¡Compra Exitosa!</h3>
+                <span class="close-modal" onclick="closeModal('successModal')">&times;</span>
+            </div>
+            <div style="text-align: center; padding: 20px 0;">
+                <i class="fas fa-check-circle" style="font-size: 50px; color: var(--success);"></i>
+                <p style="margin: 20px 0; font-size: 1.1rem;">Tu pedido ha sido procesado exitosamente. Te contactaremos pronto para coordinar la entrega.</p>
+                <button class="btn" onclick="closeModal('successModal')">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // CONFIGURACIÓN DE FIREBASE
+        // =============================================
+        
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyB7UKoersHH1G9za2d4s9JyZUIlw_GmJH8",
+            authDomain: "avicola-fadbd.firebaseapp.com",
+            projectId: "avicola-fadbd",
+            storageBucket: "avicola-fadbd.firebasestorage.app",
+            messagingSenderId: "119380669237",
+            appId: "1:119380669237:web:63845ce1a7d6fb21af127c"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Referencias a los servicios de Firebase
+        const db = firebase.firestore();
+
+        // =============================================
+        // CONFIGURACIÓN CLOUDINARY
+        // =============================================
+
+        // Subir imagen a Cloudinary
+        async function uploadImageToCloudinary(file) {
+          const CLOUD_NAME = "ddi6zsdf9";
+          const UPLOAD_PRESET = "public_upload";
+
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("upload_preset", UPLOAD_PRESET);
+
+          const res = await fetch(
+            `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+            {
+              method: "POST",
+              body: formData
+            }
+          );
+
+          const data = await res.json();
+          return data.secure_url; // URL final de Cloudinary
+        }
+
+        // =============================================
+        // VARIABLES GLOBALES
+        // =============================================
+        
+        let products = [];
+        let notifications = [];
+        let cart = JSON.parse(localStorage.getItem('aymara_cart')) || [];
+        let editingProductId = null;
+        let currentStream = null;
+        let selectedImageFile = null;
+        let isAdminAuthenticated = false;
+        let currentPanel = 'admin';
+        let salesChart = null;
+        let productsChart = null;
+
+        // =============================================
+        // INICIALIZACIÓN DE LA APLICACIÓN
+        // =============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 Inicializando aplicación AYMARA...");
+            
+            // Cargar productos INMEDIATAMENTE (sin necesidad de autenticación)
+            loadProductsFromFirestore();
+            
+            updateCartCount();
+            renderCartItems();
+            
+            // Configurar el input de imagen para Cloudinary
+            const imageInput = document.getElementById('imageUpload');
+            if (imageInput) {
+                imageInput.addEventListener('change', handleImageSelect);
+            }
+        });
+
+        // =============================================
+        // MANEJO DE IMÁGENES CON CLOUDINARY
+        // =============================================
+
+        // Manejar selección de imagen para Cloudinary
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedImageFile = file;
+                
+                // Mostrar preview de la imagen
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('capturedImage').style.display = 'block';
+                    document.getElementById('capturedImage').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+                
+                showNotification('📷 Imagen seleccionada. Se subirá a Cloudinary al guardar.', 'info');
+            }
+        }
+
+        // =============================================
+        // SISTEMA DE SEGURIDAD SIMPLIFICADO
+        // =============================================
+        
+        function verifySecurityKey() {
+            const securityKey = document.getElementById('securityKey').value;
+            const panelSelect = document.getElementById('panelSelect').value;
+            // Clave de seguridad predefinida (puedes cambiarla)
+            const validKey = "AYMARA2024";
+            
+            if (securityKey === validKey) {
+                isAdminAuthenticated = true;
+                showNotification('✅ Acceso concedido al panel de administración', 'success');
+                closeModal('securityModal');
+                openAdminPanel(panelSelect);
+            } else {
+                showNotification('❌ Clave de seguridad incorrecta', 'error');
+                document.getElementById('securityKey').value = '';
+                document.getElementById('securityKey').focus();
+            }
+        }
+        
+        function openAdminPanel(panel) {
+            currentPanel = panel;
+            document.getElementById('admin-section').style.display = 'block';
+            
+            // Ocultar todos los paneles primero
+            document.getElementById('admin-panel').style.display = 'none';
+            document.getElementById('notifications-panel').style.display = 'none';
+            document.getElementById('reports-panel').style.display = 'none';
+            document.getElementById('business-panel').style.display = 'none';
+            document.getElementById('suppliers-panel').style.display = 'none';
+            document.getElementById('contact-panel').style.display = 'none';
+            
+            // Mostrar el panel seleccionado
+            document.getElementById(panel + '-panel').style.display = 'block';
+            
+            // Cargar datos específicos del panel
+            if (panel === 'admin') {
+                loadProductsFromFirestore();
+            } else if (panel === 'notifications') {
+                loadNotificationsFromFirestore();
+            } else if (panel === 'reports') {
+                loadReportsData();
+            } else if (panel === 'suppliers') {
+                loadSuppliers();
+            }
+            
+            document.getElementById('admin-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function closeAdminPanel() {
+            document.getElementById('admin-section').style.display = 'none';
+            isAdminAuthenticated = false;
+            showNotification('🔒 Panel de administración cerrado', 'info');
+        }
+
+        // =============================================
+        // FUNCIONES DE PRODUCTOS (FIRESTORE)
+        // =============================================
+        
+        function loadProductsFromFirestore() {
+            console.log("🔄 Cargando productos desde Firebase...");
+            
+            db.collection('productos').get()
+                .then((querySnapshot) => {
+                    products = [];
+                    querySnapshot.forEach((doc) => {
+                        const product = doc.data();
+                        product.id = doc.id;
+                        products.push(product);
+                    });
+                    console.log("✅ Productos cargados:", products.length);
+                    
+                    // SIEMPRE renderizar productos públicos
+                    renderProducts();
+                    
+                    // Solo renderizar tabla de admin si está autenticado
+                    if (isAdminAuthenticated && currentPanel === 'admin') {
+                        renderAdminProducts();
+                    }
+                })
+                .catch((error) => {
+                    console.error('❌ Error al cargar productos:', error);
+                    showNotification('Error al cargar productos', 'error');
+                });
+        }
+        
+        function saveProductToFirestore(productData) {
+            console.log("💾 Guardando producto en Firebase:", productData);
+            
+            if (editingProductId) {
+                return db.collection('productos').doc(editingProductId).update(productData);
+            } else {
+                return db.collection('productos').add(productData);
+            }
+        }
+        
+        function deleteProductFromFirestore(productId) {
+            console.log("🗑️ Eliminando producto:", productId);
+            return db.collection('productos').doc(productId).delete();
+        }
+        
+        // GUARDAR PRODUCTO CON CLOUDINARY
+        async function saveProduct() {
+            if (!isAdminAuthenticated) {
+                showNotification('🔒 Debes acceder al panel de administración primero', 'warning');
+                return;
+            }
+            
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const imageUrl = document.getElementById('productImageUrl').value;
+
+            if (!name || !category || isNaN(price) || isNaN(stock)) {
+                showNotification('Por favor completa todos los campos obligatorios', 'warning');
+                return;
+            }
+
+            let finalImageUrl = imageUrl;
+
+            // SUBIR IMAGEN A CLOUDINARY SI HAY ARCHIVO SELECCIONADO
+            if (selectedImageFile) {
+                try {
+                    showNotification('⏳ Subiendo imagen a Cloudinary...', 'info');
+                    finalImageUrl = await uploadImageToCloudinary(selectedImageFile);
+                    showNotification('✅ Imagen subida correctamente a Cloudinary', 'success');
+                } catch (error) {
+                    console.error('❌ Error subiendo imagen a Cloudinary:', error);
+                    showNotification('❌ Error al subir imagen a Cloudinary', 'error');
+                    return;
+                }
+            }
+
+            // Si no hay imagen, usar una por defecto
+            if (!finalImageUrl) {
+                finalImageUrl = 'https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';
+            }
+
+            const productData = {
+                name: name,
+                category: category,
+                price: price,
+                stock: stock,
+                sales: 0,
+                image: finalImageUrl,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            console.log("📦 Guardando producto en Firestore:", productData);
+
+            // GUARDAR EN FIRESTORE
+            saveProductToFirestore(productData)
+                .then(() => {
+                    const message = editingProductId ? 'actualizado' : 'agregado';
+                    showNotification(`✅ Producto ${message} correctamente`, 'success');
+                    closeModal('productModal');
+                    resetProductForm();
+                    loadProductsFromFirestore();
+                    editingProductId = null;
+                    selectedImageFile = null;
+                })
+                .catch((error) => {
+                    console.error('❌ Error al guardar producto en Firestore:', error);
+                    showNotification('Error al guardar producto: ' + error.message, 'error');
+                });
+        }
+        
+        // Limpiar formulario de producto
+        function resetProductForm() {
+            document.getElementById('productModalTitle').textContent = 'Agregar Producto';
+            document.getElementById('productName').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productStock').value = '';
+            document.getElementById('productImageUrl').value = '';
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('capturedImage').style.display = 'none';
+            document.getElementById('capturedImage').src = '';
+            editingProductId = null;
+            selectedImageFile = null;
+        }
+        
+        function editProduct(id) {
+            if (!isAdminAuthenticated) {
+                showNotification('🔒 Debes acceder al panel de administración primero', 'warning');
+                return;
+            }
+            
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('productModalTitle').textContent = 'Editar Producto';
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productImageUrl').value = product.image.startsWith('http') ? product.image : '';
+                
+                // Mostrar imagen actual
+                if (product.image) {
+                    document.getElementById('capturedImage').style.display = 'block';
+                    document.getElementById('capturedImage').src = product.image;
+                } else {
+                    document.getElementById('capturedImage').style.display = 'none';
+                }
+                
+                // Limpiar archivo seleccionado
+                if (document.getElementById('imageUpload')) {
+                    document.getElementById('imageUpload').value = '';
+                }
+                selectedImageFile = null;
+                
+                editingProductId = id;
+                openModal('productModal');
+            }
+        }
+        
+        function deleteProduct(id) {
+            if (!isAdminAuthenticated) {
+                showNotification('🔒 Debes acceder al panel de administración primero', 'warning');
+                return;
+            }
+            
+            if (confirm('¿Estás seguro de eliminar este producto?')) {
+                deleteProductFromFirestore(id)
+                    .then(() => {
+                        showNotification('✅ Producto eliminado correctamente', 'success');
+                        loadProductsFromFirestore();
+                    })
+                    .catch((error) => {
+                        console.error('❌ Error al eliminar producto:', error);
+                        showNotification('Error al eliminar producto', 'error');
+                    });
+            }
+        }
+
+        // =============================================
+        // FUNCIONES DE NOTIFICACIONES (FIRESTORE)
+        // =============================================
+        
+        function loadNotificationsFromFirestore() {
+            console.log("🔔 Cargando notificaciones desde Firebase...");
+            
+            db.collection('notificaciones')
+                .orderBy('timestamp', 'desc')
+                .limit(20)
+                .get()
+                .then((querySnapshot) => {
+                    notifications = [];
+                    querySnapshot.forEach((doc) => {
+                        const notification = doc.data();
+                        notification.id = doc.id;
+                        notifications.push(notification);
+                    });
+                    console.log("✅ Notificaciones cargadas:", notifications.length);
+                    renderNotifications();
+                })
+                .catch((error) => {
+                    console.error('❌ Error al cargar notificaciones:', error);
+                    showNotification('Error al cargar notificaciones', 'error');
+                });
+        }
+        
+        function saveNotificationToFirestore(notification) {
+            return db.collection('notificaciones').add({
+                ...notification,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
+        
+        function markAllAsRead() {
+            if (notifications.length === 0) {
+                showNotification('No hay notificaciones para marcar como leídas', 'info');
+                return;
+            }
+            
+            // En una implementación real, actualizarías cada notificación en Firestore
+            notifications.forEach(notification => {
+                notification.read = true;
+            });
+            
+            renderNotifications();
+            showNotification('Todas las notificaciones marcadas como leídas', 'success');
+        }
+        
+        function clearNotifications() {
+            if (notifications.length === 0) {
+                showNotification('No hay notificaciones para eliminar', 'info');
+                return;
+            }
+            
+            if (confirm('¿Estás seguro de eliminar todas las notificaciones?')) {
+                // En una implementación real, eliminarías las notificaciones de Firestore
+                notifications = [];
+                renderNotifications();
+                showNotification('Notificaciones eliminadas correctamente', 'success');
+            }
+        }
+
+        // =============================================
+        // FUNCIONES DE REPORTES
+        // =============================================
+        
+        function loadReportsData() {
+            console.log("📊 Cargando datos para reportes...");
+            
+            // Simular datos de reportes
+            const totalSales = products.reduce((sum, product) => sum + (product.price * (product.sales || 0)), 0);
+            const totalProductsSold = products.reduce((sum, product) => sum + (product.sales || 0), 0);
+            const totalOrders = notifications.length;
+            const avgOrder = totalOrders > 0 ? totalSales / totalOrders : 0;
+            
+            // Actualizar tarjetas de resumen
+            document.getElementById('total-sales').textContent = `$${totalSales.toFixed(2)}`;
+            document.getElementById('total-products').textContent = totalProductsSold;
+            document.getElementById('total-orders').textContent = totalOrders;
+            document.getElementById('avg-order').textContent = `$${avgOrder.toFixed(2)}`;
+            
+            // Generar gráficos
+            generateSalesChart();
+            generateProductsChart();
+            
+            // Cargar últimos pedidos
+            loadRecentOrders();
+            
+            showNotification('Datos de reportes cargados correctamente', 'success');
+        }
+        
+        function generateSalesChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Destruir gráfico anterior si existe
+            if (salesChart) {
+                salesChart.destroy();
+            }
+            
+            // Datos de ejemplo para ventas por día
+            const salesData = {
+                labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                datasets: [{
+                    label: 'Ventas ($)',
+                    data: [120, 190, 300, 250, 200, 350, 400],
+                    backgroundColor: 'rgba(233, 30, 99, 0.2)',
+                    borderColor: 'rgba(233, 30, 99, 1)',
+                    borderWidth: 2,
+                    tension: 0.4
+                }]
+            };
+            
+            salesChart = new Chart(ctx, {
+                type: 'line',
+                data: salesData,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Ventas de la Semana'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function generateProductsChart() {
+            const ctx = document.getElementById('productsChart').getContext('2d');
+            
+            // Destruir gráfico anterior si existe
+            if (productsChart) {
+                productsChart.destroy();
+            }
+            
+            // Ordenar productos por ventas
+            const topProducts = [...products]
+                .sort((a, b) => (b.sales || 0) - (a.sales || 0))
+                .slice(0, 5);
+            
+            const productNames = topProducts.map(p => p.name);
+            const productSales = topProducts.map(p => p.sales || 0);
+            
+            productsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: productNames,
+                    datasets: [{
+                        label: 'Unidades Vendidas',
+                        data: productSales,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Productos Más Vendidos'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function loadRecentOrders() {
+            const container = document.getElementById('orders-table-body');
+            container.innerHTML = '';
+            
+            // Mostrar las últimas 5 notificaciones como pedidos
+            const recentOrders = notifications.slice(0, 5);
+            
+            if (recentOrders.length === 0) {
+                container.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No hay pedidos recientes</td></tr>';
+                return;
+            }
+            
+            recentOrders.forEach(order => {
+                const row = document.createElement('tr');
+                const orderDate = order.timestamp ? order.timestamp.toDate() : new Date();
+                
+                row.innerHTML = `
+                    <td>${orderDate.toLocaleDateString()}</td>
+                    <td>${order.customerName || 'Cliente'}</td>
+                    <td>${order.items ? order.items.split(',').length : 0} productos</td>
+                    <td>${order.content ? order.content.match(/\$\d+/)[0] : '$0'}</td>
+                    <td><span style="color: var(--success);">✓ Completado</span></td>
+                `;
+                container.appendChild(row);
+            });
+        }
+        
+        function changeChartPeriod(period) {
+            // Actualizar botones activos
+            document.querySelectorAll('.chart-controls .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // En una implementación real, cargarías datos diferentes según el período
+            showNotification(`Período cambiado a: ${period}`, 'info');
+            
+            // Recargar gráficos con nuevos datos
+            loadReportsData();
+        }
+        
+        function generateSalesReport() {
+            showNotification('Generando reporte de ventas en PDF...', 'info');
+            
+            // Simular generación de PDF
+            setTimeout(() => {
+                showNotification('✅ Reporte generado correctamente', 'success');
+                
+                // En una implementación real, aquí descargarías el PDF
+                // Por ahora, solo mostramos un mensaje
+                const link = document.createElement('a');
+                link.href = '#';
+                link.download = 'reporte-ventas-aymara.pdf';
+                link.textContent = 'Descargar Reporte PDF';
+                link.className = 'btn btn-accent';
+                link.style.marginTop = '10px';
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    showNotification('Reporte descargado correctamente', 'success');
+                };
+                
+                // Agregar el enlace temporalmente para descarga
+                document.querySelector('.reports-panel .admin-actions').appendChild(link);
+                
+                // Eliminar después de 5 segundos
+                setTimeout(() => {
+                    link.remove();
+                }, 5000);
+            }, 2000);
+        }
+
+        // =============================================
+        // FUNCIONES DE GESTIÓN EMPRESARIAL
+        // =============================================
+        
+        function updateBusinessMetrics() {
+            showNotification('🔄 Actualizando métricas empresariales...', 'info');
+            
+            // Simular cálculo de métricas
+            setTimeout(() => {
+                // Calcular métricas básicas
+                const totalInventoryValue = products.reduce((sum, product) => sum + (product.price * product.stock), 0);
+                const lowStockProducts = products.filter(p => p.stock < 10).length;
+                const totalRevenue = products.reduce((sum, product) => sum + (product.price * (product.sales || 0)), 0);
+                
+                showNotification(`✅ Métricas actualizadas:
+                - Valor inventario: $${totalInventoryValue.toFixed(2)}
+                - Productos con stock bajo: ${lowStockProducts}
+                - Ingresos totales: $${totalRevenue.toFixed(2)}`, 'success');
+            }, 1500);
+        }
+        
+        function openInventoryManagement() {
+            showNotification('📦 Abriendo gestión de inventario...', 'info');
+            
+            // Filtrar productos con stock bajo
+            const lowStockProducts = products.filter(p => p.stock < 10);
+            
+            if (lowStockProducts.length > 0) {
+                let alertMessage = 'Productos con stock bajo:\n';
+                lowStockProducts.forEach(product => {
+                    alertMessage += `- ${product.name}: ${product.stock} unidades\n`;
+                });
+                
+                showNotification(alertMessage, 'warning');
+            } else {
+                showNotification('✅ Todo el inventario está en niveles adecuados', 'success');
+            }
+        }
+        
+        function openSalesControl() {
+            showNotification('📊 Abriendo control de ventas...', 'info');
+            
+            // Calcular métricas de ventas
+            const totalSales = products.reduce((sum, product) => sum + (product.sales || 0), 0);
+            const bestSellingProduct = products.reduce((best, product) => 
+                (product.sales || 0) > (best.sales || 0) ? product : best, products[0]);
+            
+            let salesMessage = `Resumen de ventas:
+            - Total productos vendidos: ${totalSales}
+            - Producto más vendido: ${bestSellingProduct ? bestSellingProduct.name : 'N/A'}
+            - Unidades del más vendido: ${bestSellingProduct ? bestSellingProduct.sales || 0 : 0}`;
+            
+            showNotification(salesMessage, 'info');
+        }
+        
+        function openProfitabilityAnalysis() {
+            showNotification('💰 Analizando rentabilidad...', 'info');
+            
+            // Simular análisis de rentabilidad
+            setTimeout(() => {
+                const totalRevenue = products.reduce((sum, product) => sum + (product.price * (product.sales || 0)), 0);
+                const estimatedCosts = totalRevenue * 0.6; // Suponer 60% de costos
+                const profit = totalRevenue - estimatedCosts;
+                const margin = (profit / totalRevenue) * 100;
+                
+                showNotification(`📈 Análisis de rentabilidad:
+                - Ingresos: $${totalRevenue.toFixed(2)}
+                - Costos estimados: $${estimatedCosts.toFixed(2)}
+                - Ganancia: $${profit.toFixed(2)}
+                - Margen: ${margin.toFixed(1)}%`, 'success');
+            }, 2000);
+        }
+
+        // =============================================
+        // FUNCIONES DE PROVEEDORES
+        // =============================================
+        
+        function openSuppliersTab(tab) {
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.suppliers-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Quitar activo de todas las pestañas
+            document.querySelectorAll('.suppliers-tab').forEach(tabEl => {
+                tabEl.classList.remove('active');
+            });
+            
+            // Activar pestaña seleccionada
+            event.target.classList.add('active');
+            
+            // Mostrar contenido correspondiente
+            document.getElementById(tab + '-content').classList.add('active');
+            
+            // Cargar datos específicos de la pestaña
+            if (tab === 'suppliers') {
+                loadSuppliersTable();
+            } else if (tab === 'expenses') {
+                loadExpenses();
+            } else if (tab === 'orders') {
+                loadSupplierOrders();
+            }
+        }
+        
+        function loadSuppliers() {
+            console.log("🏭 Cargando información de proveedores...");
+            showNotification('Cargando información de proveedores...', 'info');
+            
+            // Por defecto, cargar la pestaña de proveedores
+            loadSuppliersTable();
+        }
+        
+        function loadSuppliersTable() {
+            const container = document.getElementById('suppliers-table-body');
+            
+            // Datos de ejemplo para proveedores
+            const suppliersData = [
+                { name: 'Granja Don José', contact: '2645123456', products: 'Huevos, Pollos', lastPurchase: '2023-11-15', status: 'Activo' },
+                { name: 'Avícola San Martín', contact: '2645987654', products: 'Huevos', lastPurchase: '2023-11-10', status: 'Activo' },
+                { name: 'Distribuidora La Esperanza', contact: '2645778899', products: 'Alimentos balanceados', lastPurchase: '2023-11-05', status: 'Inactivo' }
+            ];
+            
+            container.innerHTML = '';
+            
+            suppliersData.forEach(supplier => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${supplier.name}</td>
+                    <td>${supplier.contact}</td>
+                    <td>${supplier.products}</td>
+                    <td>${supplier.lastPurchase}</td>
+                    <td><span style="color: ${supplier.status === 'Activo' ? 'var(--success)' : 'var(--danger)'}">${supplier.status}</span></td>
+                    <td>
+                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+            
+            showNotification('Información de proveedores cargada', 'success');
+        }
+        
+        function loadExpenses() {
+            const container = document.getElementById('expenses-container');
+            
+            // Datos de ejemplo para gastos
+            const expensesData = [
+                { name: 'Compra de alimento', supplier: 'Distribuidora La Esperanza', amount: 1500, date: '2023-11-15' },
+                { name: 'Vacunas avícolas', supplier: 'Veterinaria San Roque', amount: 800, date: '2023-11-10' },
+                { name: 'Mantenimiento galpones', supplier: 'Constructora Moderna', amount: 2500, date: '2023-11-05' }
+            ];
+            
+            container.innerHTML = '';
+            
+            expensesData.forEach(expense => {
+                const expenseEl = document.createElement('div');
+                expenseEl.className = 'expense-item';
+                expenseEl.innerHTML = `
+                    <div class="expense-details">
+                        <div class="expense-name">${expense.name}</div>
+                        <div class="expense-supplier">Proveedor: ${expense.supplier}</div>
+                    </div>
+                    <div class="expense-amount">$${expense.amount}</div>
+                    <div class="expense-date">${expense.date}</div>
+                `;
+                container.appendChild(expenseEl);
+            });
+        }
+        
+        function loadSupplierOrders() {
+            const container = document.getElementById('supplier-orders-body');
+            
+            // Datos de ejemplo para pedidos a proveedores
+            const ordersData = [
+                { supplier: 'Granja Don José', product: 'Huevos AA', quantity: 500, date: '2023-11-20', status: 'Pendiente' },
+                { supplier: 'Avícola San Martín', product: 'Huevos A', quantity: 300, date: '2023-11-18', status: 'Entregado' },
+                { supplier: 'Distribuidora La Esperanza', product: 'Alimento Pollitos', quantity: 100, date: '2023-11-16', status: 'Entregado' }
+            ];
+            
+            container.innerHTML = '';
+            
+            ordersData.forEach(order => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.supplier}</td>
+                    <td>${order.product}</td>
+                    <td>${order.quantity}</td>
+                    <td>${order.date}</td>
+                    <td><span style="color: ${order.status === 'Entregado' ? 'var(--success)' : 'var(--warning)'}">${order.status}</span></td>
+                    <td>
+                        <button class="action-btn edit-btn"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+        }
+        
+        function openSupplierModal() {
+            showNotification('➕ Abriendo formulario para agregar proveedor...', 'info');
+            
+            // En una implementación completa, aquí abrirías un modal
+            // Por ahora, simulamos la funcionalidad
+            setTimeout(() => {
+                showNotification('Formulario de proveedor listo para completar', 'success');
+            }, 1000);
+        }
+
+        // =============================================
+        // FUNCIONES DE CONTACTO
+        // =============================================
+        
+        function sendContactMessage() {
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value;
+            
+            if (!name || !email || !subject || !message) {
+                showNotification('Por favor completa todos los campos', 'warning');
+                return;
+            }
+            
+            showNotification('📨 Enviando mensaje...', 'info');
+            
+            // Simular envío de mensaje
+            setTimeout(() => {
+                showNotification('✅ Mensaje enviado correctamente. Te contactaremos pronto.', 'success');
+                
+                // Limpiar formulario
+                document.getElementById('contact-name').value = '';
+                document.getElementById('contact-email').value = '';
+                document.getElementById('contact-subject').value = '';
+                document.getElementById('contact-message').value = '';
+                
+                // En una implementación real, guardarías el mensaje en Firebase
+                const contactData = {
+                    name: name,
+                    email: email,
+                    subject: subject,
+                    message: message,
+                    timestamp: new Date()
+                };
+                
+                console.log('Mensaje de contacto:', contactData);
+            }, 1500);
+        }
+        
+        function exportContacts() {
+            showNotification('📥 Exportando contactos...', 'info');
+            
+            // Simular exportación
+            setTimeout(() => {
+                showNotification('✅ Contactos exportados correctamente en formato CSV', 'success');
+                
+                // En una implementación real, generarías y descargarías un archivo CSV
+                const link = document.createElement('a');
+                link.href = '#';
+                link.download = 'contactos-aymara.csv';
+                link.textContent = 'Descargar Contactos CSV';
+                link.className = 'btn btn-accent';
+                link.style.marginTop = '10px';
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    showNotification('Archivo CSV descargado correctamente', 'success');
+                };
+                
+                // Agregar el enlace temporalmente para descarga
+                document.querySelector('.contact-panel .admin-actions').appendChild(link);
+                
+                // Eliminar después de 5 segundos
+                setTimeout(() => {
+                    link.remove();
+                }, 5000);
+            }, 2000);
+        }
+
+        // =============================================
+        // FUNCIONES DE LA INTERFAZ DE USUARIO
+        // =============================================
+        
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+            
+            if (products.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: #888; font-style: italic;">No hay productos disponibles</p>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-badge">${product.category}</div>
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">$${product.price}</div>
+                        <div class="product-stock">Disponible: ${product.stock} unidades</div>
+                        <div class="product-actions">
+                            <button class="btn btn-accent" onclick="addToCart('${product.id}')" ${product.stock === 0 ? 'disabled' : ''}>
+                                <i class="fas fa-cart-plus"></i> ${product.stock === 0 ? 'Sin Stock' : 'Agregar'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(productCard);
+            });
+        }
+        
+        function renderAdminProducts() {
+            const container = document.getElementById('products-table-body');
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><img src="${product.image}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'"></td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>$${product.price}</td>
+                    <td>${product.stock}</td>
+                    <td>${product.sales || 0}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editProduct('${product.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete-btn" onclick="deleteProduct('${product.id}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                container.appendChild(row);
+            });
+        }
+        
+        function renderNotifications() {
+            const container = document.getElementById('notifications-container');
+            container.innerHTML = '';
+            
+            if (notifications.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px 20px; color: #888; font-style: italic;">No hay notificaciones</p>';
+                return;
+            }
+            
+            notifications.forEach(notification => {
+                const notificationEl = document.createElement('div');
+                notificationEl.className = `notification ${notification.read ? '' : 'new'}`;
+                notificationEl.innerHTML = `
+                    <div class="notification-header">
+                        <span class="notification-title">${notification.title}</span>
+                        <span class="notification-time">${formatDate(notification.timestamp?.toDate())}</span>
+                    </div>
+                    <div class="notification-content">
+                        <p>${notification.content}</p>
+                        <p class="notification-items"><strong>Productos:</strong> ${notification.items}</p>
+                        <p><strong>Dirección:</strong> ${notification.address}</p>
+                        <p><strong>Método de pago:</strong> ${notification.paymentMethod}</p>
+                        ${notification.notes !== 'Ninguna' ? `<p><strong>Notas:</strong> ${notification.notes}</p>` : ''}
+                    </div>
+                `;
+                container.appendChild(notificationEl);
+            });
+        }
+
+        // =============================================
+        // FUNCIONES DEL CARRITO DE COMPRAS
+        // =============================================
+        
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product && product.stock > 0) {
+                const existingItem = cart.find(item => item.id === productId);
+                
+                if (existingItem) {
+                    if (existingItem.quantity < product.stock) {
+                        existingItem.quantity += 1;
+                    } else {
+                        showNotification('No hay suficiente stock disponible', 'warning');
+                        return;
+                    }
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        image: product.image,
+                        quantity: 1
+                    });
+                }
+                
+                saveCartToStorage();
+                updateCartCount();
+                renderCartItems();
+                showNotification(`${product.name} agregado al carrito!`, 'success');
+                toggleCart();
+            } else {
+                showNotification('Producto sin stock disponible', 'warning');
+            }
+        }
+        
+        function updateCartCount() {
+            const cartCount = document.getElementById('cart-count');
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+        
+        function renderCartItems() {
+            const cartItems = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; padding: 40px 20px; color: #888; font-style: italic;">Tu carrito está vacío</p>';
+                cartTotal.textContent = '$0';
+                return;
+            }
+            
+            let itemsHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                itemsHTML += `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-image" onerror="this.src='https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'">
+                        <div class="cart-item-details">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price} c/u</div>
+                            <div class="cart-item-quantity">
+                                <button class="quantity-btn" onclick="updateQuantity('${item.id}', ${item.quantity - 1})">-</button>
+                                <input type="number" class="quantity-input" value="${item.quantity}" min="1" onchange="updateQuantity('${item.id}', parseInt(this.value))">
+                                <button class="quantity-btn" onclick="updateQuantity('${item.id}', ${item.quantity + 1})">+</button>
+                            </div>
+                        </div>
+                        <button class="cart-item-remove" onclick="removeFromCart('${item.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            cartItems.innerHTML = itemsHTML;
+            cartTotal.textContent = `$${total}`;
+        }
+        
+        function updateQuantity(productId, newQuantity) {
+            if (newQuantity < 1) {
+                removeFromCart(productId);
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (product && newQuantity > product.stock) {
+                showNotification('No hay suficiente stock disponible', 'warning');
+                return;
+            }
+            
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity = newQuantity;
+                saveCartToStorage();
+                updateCartCount();
+                renderCartItems();
+            }
+        }
+        
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCartToStorage();
+            updateCartCount();
+            renderCartItems();
+            showNotification('Producto eliminado del carrito', 'info');
+        }
+        
+        function saveCartToStorage() {
+            localStorage.setItem('aymara_cart', JSON.stringify(cart));
+        }
+        
+        function toggleCart() {
+            const cartSidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('overlay');
+            
+            cartSidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+        
+        function openCheckoutModal() {
+            if (cart.length === 0) {
+                showNotification('Tu carrito está vacío', 'warning');
+                return;
+            }
+            
+            closeModal('checkoutModal');
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerAddress').value = '';
+            document.getElementById('customerNotes').value = '';
+            document.querySelector('input[name="paymentMethod"][value="efectivo"]').checked = true;
+            
+            openModal('checkoutModal');
+        }
+        
+        function completePurchase() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+            const notes = document.getElementById('customerNotes').value;
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            
+            if (!name || !phone || !address) {
+                showNotification('Por favor completa todos los campos obligatorios', 'warning');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            const batch = db.batch();
+            
+            cart.forEach(cartItem => {
+                const product = products.find(p => p.id === cartItem.id);
+                if (product) {
+                    const productRef = db.collection('productos').doc(product.id);
+                    batch.update(productRef, {
+                        stock: product.stock - cartItem.quantity,
+                        sales: (product.sales || 0) + cartItem.quantity
+                    });
+                }
+            });
+            
+            batch.commit()
+                .then(() => {
+                    const notification = {
+                        title: 'Nueva Compra Realizada',
+                        content: `El cliente ${name} (${phone}) ha realizado una compra por $${total}.`,
+                        items: cart.map(item => `${item.name} x${item.quantity} - $${item.price * item.quantity}`).join(', '),
+                        address: address,
+                        paymentMethod: paymentMethod,
+                        notes: notes || 'Ninguna',
+                        read: false,
+                        customerName: name,
+                        customerPhone: phone
+                    };
+                    
+                    return saveNotificationToFirestore(notification);
+                })
+                .then(() => {
+                    sendOrderToWhatsApp(name, phone, address, paymentMethod, notes, cart, total);
+                    
+                    cart = [];
+                    saveCartToStorage();
+                    updateCartCount();
+                    renderCartItems();
+                    
+                    loadProductsFromFirestore();
+                    
+                    closeModal('checkoutModal');
+                    toggleCart();
+                    openModal('successModal');
+                    
+                    showNotification('Compra realizada exitosamente', 'success');
+                })
+                .catch((error) => {
+                    console.error('Error al procesar la compra:', error);
+                    showNotification('Error al procesar la compra', 'error');
+                });
+        }
+
+        // =============================================
+        // FUNCIONES DE CÁMARA
+        // =============================================
+        
+        async function startCamera() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('Tu navegador no soporta la API de cámara');
+                }
+                
+                currentStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'environment'
+                    } 
+                });
+                
+                const video = document.getElementById('videoElement');
+                video.srcObject = currentStream;
+                video.style.display = 'block';
+                document.getElementById('startCamera').style.display = 'none';
+                document.getElementById('captureButton').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error al acceder a la cámara:', error);
+                let errorMsg = 'No se pudo acceder a la cámara. ';
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMsg += 'Debes permitir el acceso a la cámara.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMsg += 'No se encontró una cámara disponible.';
+                } else {
+                    errorMsg += 'Verifica que tu cámara esté conectada y disponible.';
+                }
+                
+                showNotification(errorMsg, 'error');
+            }
+        }
+        
+        function captureImage() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvasElement');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const imageData = canvas.toDataURL('image/jpeg', 0.7);
+            
+            // Convertir data URL a Blob y luego a File para Cloudinary
+            fetch(imageData)
+                .then(res => res.blob())
+                .then(blob => {
+                    selectedImageFile = new File([blob], 'captured-image.jpg', { type: 'image/jpeg' });
+                });
+
+            const capturedImage = document.getElementById('capturedImage');
+            capturedImage.src = imageData;
+            capturedImage.style.display = 'block';
+            
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                video.style.display = 'none';
+                document.getElementById('startCamera').style.display = 'block';
+                document.getElementById('captureButton').style.display = 'none';
+                currentStream = null;
+            }
+            
+            showNotification('✅ Imagen capturada. Se subirá a Cloudinary al guardar.', 'info');
+        }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (!file.type.match('image.*')) {
+                    showNotification('Por favor selecciona un archivo de imagen válido', 'error');
+                    return;
+                }
+                
+                selectedImageFile = file;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const capturedImage = document.getElementById('capturedImage');
+                    capturedImage.src = e.target.result;
+                    capturedImage.style.display = 'block';
+                    
+                    if (currentStream) {
+                        currentStream.getTracks().forEach(track => track.stop());
+                        document.getElementById('videoElement').style.display = 'none';
+                        document.getElementById('startCamera').style.display = 'block';
+                        document.getElementById('captureButton').style.display = 'none';
+                        currentStream = null;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function openProductModal() {
+            if (!isAdminAuthenticated) {
+                openModal('securityModal');
+                return;
+            }
+            
+            resetProductForm();
+            
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            
+            document.getElementById('videoElement').style.display = 'none';
+            document.getElementById('startCamera').style.display = 'block';
+            document.getElementById('captureButton').style.display = 'none';
+            
+            openModal('productModal');
+        }
+
+        // =============================================
+        // FUNCIONES UTILITARIAS
+        // =============================================
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 20px';
+            notification.style.borderRadius = '6px';
+            notification.style.color = 'white';
+            notification.style.fontWeight = '500';
+            notification.style.zIndex = '10000';
+            notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            notification.style.transform = 'translateX(100px)';
+            notification.style.opacity = '0';
+            notification.style.transition = 'all 0.3s ease';
+            notification.textContent = message;
+            
+            if (type === 'success') {
+                notification.style.background = 'var(--success)';
+            } else if (type === 'error') {
+                notification.style.background = 'var(--danger)';
+            } else if (type === 'warning') {
+                notification.style.background = 'var(--warning)';
+                notification.style.color = 'var(--dark)';
+            } else {
+                notification.style.background = 'var(--primary)';
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+                notification.style.opacity = '1';
+            }, 10);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100px)';
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        function formatDate(date) {
+            if (!date) return 'Fecha no disponible';
+            const d = new Date(date);
+            return `${d.toLocaleDateString()} ${d.toLocaleTimeString()}`;
+        }
+        
+        function sendOrderToWhatsApp(name, phone, address, paymentMethod, notes, cartItems, total) {
+            let message = `¡NUEVO PEDIDO DE AYMARA!%0A%0A`;
+            message += `*Cliente:* ${name}%0A`;
+            message += `*Teléfono:* ${phone}%0A`;
+            message += `*Dirección:* ${address}%0A`;
+            message += `*Método de pago:* ${paymentMethod}%0A`;
+            if (notes && notes !== '') {
+                message += `*Notas:* ${notes}%0A`;
+            }
+            message += `%0A*PRODUCTOS:*%0A`;
+            
+            cartItems.forEach((item, index) => {
+                message += `${index + 1}. ${item.name} x${item.quantity} - $${item.price * item.quantity}%0A`;
+            });
+            
+            message += `%0A*TOTAL:* $${total}%0A%0A`;
+            message += `*Fecha:* ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}%0A%0A`;
+            message += `¡Por favor confirmar recepción del pedido!`;
+            
+            const whatsappNumber = "542646204892";
+            window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+        }
+        
+        function openWhatsApp() {
+            const message = encodeURIComponent("Hola! Me interesa conocer los productos de AYMARA");
+            window.open(`https://wa.me/542646204892?text=${message}`, '_blank');
+        }
+    </script>
+</body>
+</html>
